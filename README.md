@@ -3,7 +3,7 @@
 **深層心理夢占い** — 夢を記録し、人物・場所・出来事・感情から心の奥にあるものを読み解くBYOK型PWAです。
 
 <p align="center">
-  <a href="https://dream-analyzer.sunny-seed-0354.chatgpt.site"><strong>PWAを開く</strong></a>
+  <a href="https://masato-dream-analyzer.pages.dev/"><strong>PWAを開く</strong></a>
 </p>
 
 <p align="center">
@@ -23,13 +23,15 @@
 
 ## PWA
 
-**起動URL:** https://dream-analyzer.sunny-seed-0354.chatgpt.site
+**起動URL:** https://masato-dream-analyzer.pages.dev/
 
 対応ブラウザで上記URLを開き、ブラウザメニューの「アプリをインストール」または「ホーム画面に追加」を選択してください。
 
 - Android / Chrome: メニュー →「アプリをインストール」
 - iPhone / Safari: 共有 →「ホーム画面に追加」
 - PC / Chrome・Edge: アドレスバー右側のインストールアイコン
+
+旧版で保存した記録は旧URLを開いたブラウザに残ります。旧版の「記録を書き出す」からJSONを保存できます。
 
 ## Privacy
 
