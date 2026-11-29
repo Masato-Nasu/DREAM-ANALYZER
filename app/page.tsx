@@ -1,4 +1,5 @@
 "use client";
+import { requestAI } from '../public/shared-ai/client.mjs';
 import {useEffect,useMemo,useState} from "react";
 import Questionnaire from "./Questionnaire";
 import DreamSeries from "./DreamSeries";
@@ -22,7 +23,7 @@ async function analyze(associations=""){
     if(key.trim()){
       const prompt=`あなたは精神分析史に慎重な夢分析アシスタントです。診断・予言・断定をしません。夢辞典式の固定解釈は禁止です。\n夢: ${dream}\n目覚めた時の気分: ${mood}\n最近の状況: ${context||"未記入"}\n分析後の問いに対する本人の自由連想: ${associations||"まだ回答なし"}\n回答がある場合は必ずそれを優先して分析を更新し、同じ質問を繰り返さない。内部検討では、顕在内容/潜在的夢思考、自由連想、凝縮、置換、補償機能、主観水準、個人的連想、元型的モチーフを別々に検討したうえで、synthesisに矛盾を整理した一つの読み解きを作る。出力では人物名、学派名、理論名、二つの視点という表現を一切使わない。日本語で指定JSONのみ返す。`;
       const schema={type:"object",properties:{summary:{type:"string"},elements:{type:"array",items:{type:"string"}},freud:{type:"object",properties:{manifest:{type:"string"},latent:{type:"string"},mechanisms:{type:"array",items:{type:"string"}},questions:{type:"array",items:{type:"string"}}},required:["manifest","latent","mechanisms","questions"],additionalProperties:false},jung:{type:"object",properties:{compensation:{type:"string"},subjective:{type:"string"},motifs:{type:"array",items:{type:"string"}},questions:{type:"array",items:{type:"string"}}},required:["compensation","subjective","motifs","questions"],additionalProperties:false},synthesis:{type:"string"}},required:["summary","elements","freud","jung","synthesis"],additionalProperties:false};
-      const res=await fetch("https://api.openai.com/v1/responses",{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",Authorization:`Bearer ${key.trim()}`},body:JSON.stringify({model:"gpt-5-mini",input:prompt,text:{format:{type:"json_schema",name:"dream_analysis",strict:true,schema}}})});
+      const res=await requestAI("dream-single",{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",Authorization:`Bearer ${key.trim()}`},body:JSON.stringify({input:prompt,text:{format:{type:"json_schema",name:"dream_analysis",strict:true,schema}}})});
       if(!res.ok){const detail=await res.json().catch(()=>null);throw new Error(detail?.error?.message||`API error ${res.status}`)}
       const data=await res.json();
       const outputText=data.output_text||data.output?.flatMap((x:{content?:Array<{type?:string;text?:string}>})=>x.content||[]).find((x:{type?:string})=>x.type==="output_text")?.text;
