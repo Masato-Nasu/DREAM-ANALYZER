@@ -34,7 +34,29 @@ jobs:
           print('LOCK_END '+str((len(x)+1499)//1500))
           PY
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm test
+      - name: Test legacy Sites build with local-only synthetic metadata
+        run: |
+          mkdir -p .openai
+          test ! -e .openai/hosting.json
+          printf '%s\n' '{}' > .openai/hosting.json
+          npm test
+      - name: Verify Cloudflare Pages static export independently
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          cp -R app public "$stage/"
+          cp next.config.ts postcss.config.mjs tsconfig.json package.json package-lock.json "$stage/"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$stage/node_modules"
+          cd "$stage"
+          NEXT_TELEMETRY_DISABLED=1 ./node_modules/.bin/next build --webpack
+          test -s out/index.html
+          test -s out/sw.js
+          test -s out/manifest.webmanifest
+          grep -q 'DREAM ANALYZER' out/index.html
+          test -s out/shared-ai/client.mjs
       - name: Audit residual vulnerabilities
         if: always()
         run: npm audit --audit-level=high --ignore-scripts --registry=https://registry.npmjs.org
