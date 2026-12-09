@@ -21,6 +21,7 @@ jobs:
       - name: Resolve explicitly selected framework patches
         run: |
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org
+          npm audit fix --package-lock-only --ignore-scripts --no-fund --registry=https://registry.npmjs.org || test "$?" -eq 1
           git diff --exit-code -- package.json
       - name: Export proposed public lockfile
         run: |
