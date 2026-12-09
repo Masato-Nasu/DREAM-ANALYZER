@@ -18,29 +18,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Resolve explicitly selected framework patches
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org
-          npm audit fix --package-lock-only --ignore-scripts --no-fund --registry=https://registry.npmjs.org || test "$?" -eq 1
-          git diff --exit-code -- package.json
-      - name: Export proposed public lockfile
-        run: |
-          python3 - <<'PY'
-          import base64, hashlib
-          from pathlib import Path
-          b=Path('package-lock.json').read_bytes()
-          x=base64.b64encode(b).decode()
-          print('LOCK_SHA256 '+hashlib.sha256(b).hexdigest())
-          for i in range(0,len(x),1500): print('LOCK_CHUNK '+str(i//1500)+' '+x[i:i+1500])
-          print('LOCK_END '+str((len(x)+1499)//1500))
-          PY
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Test legacy Sites build with local-only synthetic metadata
+      - name: Test legacy Worker in the actual local Cloudflare runtime
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p .openai
           test ! -e .openai/hosting.json
           printf '%s\n' '{}' > .openai/hosting.json
-          npm test
+          npx --no-install vinext build
+          test -s dist/server/index.js
+          test -s dist/.openai/hosting.json
+          npx --no-install wrangler dev --local --config dist/server/wrangler.json --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/legacy-worker.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS --max-time 3 http://127.0.0.1:8787/ -o "$RUNNER_TEMP/legacy.html"; then
+              grep -q 'DREAM ANALYZER' "$RUNNER_TEMP/legacy.html"
+              grep -q 'codex-preview' "$RUNNER_TEMP/legacy.html"
+              exit 0
+            fi
+            sleep 1
+          done
+          tail -n 50 "$RUNNER_TEMP/legacy-worker.log"
+          exit 1
       - name: Verify Cloudflare Pages static export independently
         if: always()
         shell: bash
