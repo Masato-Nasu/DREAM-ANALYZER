@@ -51,3 +51,7 @@ npm run dev
 ## License
 
 © 2026 MASATO LAB
+
+## Privacy maintenance (2026-12-12)
+
+AI analysis explicitly confirms the categories of information sent to OpenAI. Automatic selection sends up to 30 recent entries (dream text, dates, motifs); series analysis sends selected entries and their summaries. The API request sets `store: false` to disable Responses API response storage, not to guarantee zero provider retention. No API key is stored. Local dream records and exported JSON are not encrypted; use a private device and avoid identifiable details when submitting dreams. Existing records are not migrated or deleted.

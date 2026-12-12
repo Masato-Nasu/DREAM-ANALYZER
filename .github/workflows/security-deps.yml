@@ -18,6 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --test tests/privacy.test.mjs
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test legacy Worker in the actual local Cloudflare runtime
         shell: bash
